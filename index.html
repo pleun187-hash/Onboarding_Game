@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lift naar de 4e – leer Gov Tech Nederland kennen</title>
+<style>
+  :root{
+    --navy:#21244E; --teal:#00A19A; --teal-d:#007F79; --ink:#1B1D33; --muted:#5D6280;
+    --bg:#F4F7F8; --card:#FFFFFF; --ok:#0F8A5F; --bad:#C2413A; --gold:#F2B33D;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);
+       display:flex;align-items:center;justify-content:center;padding:16px}
+  .app{width:100%;max-width:960px;background:var(--card);border-radius:20px;overflow:hidden;
+       box-shadow:0 20px 50px rgba(33,36,78,.18);display:grid;grid-template-columns:220px 1fr;min-height:560px}
+  /* lift shaft */
+  .shaft{background:linear-gradient(160deg,var(--teal) 0%,var(--navy) 85%);color:#fff;padding:22px 18px;display:flex;flex-direction:column}
+  .brand{font-weight:600;letter-spacing:.22em;font-size:13px;opacity:.9}
+  .brand small{display:block;letter-spacing:.02em;font-weight:400;opacity:.8;margin-top:4px;font-size:12px}
+  .tower{position:relative;flex:1;margin-top:20px;border-left:2px solid rgba(255,255,255,.35)}
+  .floor{position:absolute;left:0;right:0;height:20%;border-bottom:1px dashed rgba(255,255,255,.25);padding:0 0 6px 16px;font-size:12px;line-height:1.3;display:flex;flex-direction:column;justify-content:flex-end}
+  .floor b{display:block;font-size:14px}
+  .floor span{opacity:.75}
+  .floor.reached b{color:var(--gold)}
+  .car{position:absolute;left:-13px;width:24px;height:30px;border-radius:5px;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.3);
+       transition:bottom .8s cubic-bezier(.5,1.6,.5,1);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--navy)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+  .stat{background:rgba(255,255,255,.12);border-radius:10px;padding:8px 10px}
+  .stat .k{font-size:11px;opacity:.8}.stat .v{font-size:20px;font-weight:700}
+  /* main */
+  main{padding:30px 34px;display:flex;flex-direction:column}
+  h1{font-size:30px;margin:0 0 6px;color:var(--navy)}
+  .lead{color:var(--muted);font-size:16px;line-height:1.5;margin:0 0 18px;max-width:560px}
+  .rules{list-style:none;padding:0;margin:0 0 26px;display:grid;gap:10px}
+  .rules li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.4}
+  .ic{flex:none;width:30px;height:30px;border-radius:50%;background:#E3F4F3;color:var(--teal-d);display:flex;align-items:center;justify-content:center;font-weight:700}
+  button{font:inherit;cursor:pointer}
+  .primary{background:var(--teal);color:#fff;border:0;border-radius:12px;padding:14px 26px;font-size:17px;font-weight:600;align-self:flex-start;transition:background .15s, transform .1s}
+  .primary:hover{background:var(--teal-d)} .primary:active{transform:scale(.98)}
+  .primary:focus-visible,.opt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+  .tag{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--teal-d);background:#E3F4F3;padding:4px 10px;border-radius:999px}
+  .qn{font-size:13px;color:var(--muted)}
+  .timer{height:8px;background:#E8EBF2;border-radius:999px;overflow:hidden;margin:6px 0 20px}
+  .timer i{display:block;height:100%;width:100%;background:var(--teal);transform-origin:left}
+  .q{font-size:22px;line-height:1.35;font-weight:600;color:var(--navy);margin:0 0 18px;min-height:60px}
+  .opts{display:grid;gap:10px}
+  .opt{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border:2px solid #E1E5EE;border-radius:12px;padding:12px 14px;font-size:16px;color:var(--ink);transition:border-color .15s, background .15s}
+  .opt:hover:not(:disabled){border-color:var(--teal);background:#F3FBFA}
+  .opt .key{flex:none;width:26px;height:26px;border-radius:7px;background:#EEF0F6;color:var(--muted);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .opt.correct{border-color:var(--ok);background:#E8F6EF}
+  .opt.correct .key{background:var(--ok);color:#fff}
+  .opt.wrong{border-color:var(--bad);background:#FBECEB}
+  .opt.wrong .key{background:var(--bad);color:#fff}
+  .opt:disabled{cursor:default}
+  .fb{margin-top:16px;border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.45;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:#E8F6EF;color:#0B5E41}.fb.no{background:#FBECEB;color:#86241F}
+  .fb b{display:block;margin-bottom:2px}
+  .next{margin-top:16px}
+  .pop{position:fixed;pointer-events:none;font-weight:800;color:var(--ok);font-size:22px;animation:pop 1s ease-out forwards}
+  @keyframes pop{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-50px)}}
+  .rank{font-size:15px;color:var(--muted);margin:0 0 4px}
+  .big{font-size:56px;font-weight:800;color:var(--navy);line-height:1;margin:4px 0 6px}
+  .review{margin:18px 0 22px;display:grid;gap:8px;max-height:230px;overflow:auto;padding-right:6px}
+  .rv{font-size:14px;line-height:1.4;border-radius:10px;padding:10px 12px;background:#F6F7FB}
+  .rv b{color:var(--navy)}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .ghost{background:#fff;border:2px solid #DDE2EC;color:var(--navy);border-radius:12px;padding:12px 20px;font-weight:600}
+  .hidden{display:none!important}
+  @media (max-width:720px){
+    .app{grid-template-columns:1fr}
+    .shaft{padding:14px 16px}
+    .tower{display:none}
+    main{padding:22px 18px}
+    .q{font-size:19px}
+  }
+  @media (prefers-reduced-motion:reduce){.car{transition:none}.pop{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="shaft" aria-label="Voortgang">
+    <div class="brand">GOV TECH NEDERLAND<small>The Hague Tech · Waldorpstraat 5</small></div>
+    <div class="tower" id="tower">
+      <div class="car" id="car" aria-hidden="true">▲</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">Punten</div><div class="v" id="score">0</div></div>
+      <div class="stat"><div class="k">Reeks</div><div class="v" id="streak">0</div></div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- start -->
+    <section id="start">
+      <h1>Lift naar de 4e</h1>
+      <p class="lead">Je eerste dag bij Gov Tech Nederland. Het kantoor zit op de 4e verdieping van The Hague Tech, maar de lift gaat alleen omhoog als je de organisatie een beetje kent. Lukt het jou om boven te komen?</p>
+      <ul class="rules">
+        <li><span class="ic">10</span><span>10 lastige vragen over hoe Gov Tech Nederland werkt.</span></li>
+        <li><span class="ic">⏱</span><span>15 seconden per vraag. Hoe sneller je antwoordt, hoe meer bonuspunten je krijgt.</span></li>
+        <li><span class="ic">▲</span><span>Elke 2 goede antwoorden gaat de lift een verdieping omhoog. Met een reeks goede antwoorden scoor je extra.</span></li>
+        <li><span class="ic">⌨</span><span>Antwoord met je muis of met de toetsen 1 t/m 4. Met Enter ga je door.</span></li>
+      </ul>
+      <button class="primary" id="go">Stap in de lift</button>
+    </section>
+
+    <!-- play -->
+    <section id="play" class="hidden" aria-live="polite">
+      <div class="top"><span class="tag" id="cat"></span><span class="qn" id="qn"></span></div>
+      <div class="timer" aria-hidden="true"><i id="bar"></i></div>
+      <p class="q" id="q"></p>
+      <div class="opts" id="opts"></div>
+      <div class="fb" id="fb"></div>
+      <button class="primary next hidden" id="next">Volgende</button>
+    </section>
+
+    <!-- end -->
+    <section id="end" class="hidden">
+      <p class="rank" id="floorMsg"></p>
+      <div class="big" id="final"></div>
+      <h1 id="title" style="font-size:24px"></h1>
+      <p class="lead" id="endLead"></p>
+      <div class="review" id="review"></div>
+      <div class="row">
+        <button class="primary" id="again">Nog een keer</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const FLOORS = [
+  {n:"0", name:"Begane grond", sub:"Lunch op dinsdag"},
+  {n:"1", name:"1e verdieping", sub:"Bijna wegwijs"},
+  {n:"2", name:"2e verdieping", sub:"Halverwege"},
+  {n:"3", name:"3e verdieping", sub:"Pandbeheer & Alkemio"},
+  {n:"4", name:"4e verdieping", sub:"Gov Tech Nederland"}
+];
+
+// [categorie, vraag, juist antwoord, [fout, fout, fout], uitleg]
+const POOL = [
+ ["Het pand","De verwarming op de 4e doet het niet. Wat is de juiste route?","Naar de pandbeheerders van The Hague Tech",["Een melding maken in de Signal-groep","Een ticket aanmaken bij Logius","Het doorgeven tijdens de stand-up"],"Voor faciliteiten, klachten en hulpvragen over het pand ga je naar de pandbeheerders van The Hague Tech (3e verdieping) of je mailt info@thehaguetech.com."],
+ ["Het pand","Wie komt in aanmerking voor de sleutel-app van het pand?","Wie vaak als eerste of laatste op kantoor is, na overleg met de programmasecretaris",["Iedereen krijgt hem automatisch op de eerste werkdag","Alleen vaste krachten met een contract bij Logius","Alleen wie dat via de pandbeheerder van THT aanvraagt"],"De deuren gaan open met een toegangsapp. Ben je vaak als eerste of laatste op kantoor? Overleg dan met Rhismie of je de sleutel-app mag hebben."],
+ ["Het pand","Hoe werkt het met werkplekken bij Gov Tech Nederland?","Flexplekken: je kiest bij aankomst een onbezet bureau",["Iedereen heeft een vaste plek per team","Je reserveert een bureau vooraf via Alkemio","Vaste krachten hebben een vaste plek, de rest werkt flexibel"],"Gov Tech Nederland werkt met flexibele werkplekken."],
+ ["Het pand","Wat is Alkemio?","Een open-source samenwerkingsplatform van een Nederlandse start-up in The Hague Tech",["Het intranet van Logius","Een chatbot die Gov Tech Nederland zelf heeft ontwikkeld","Het toegangssysteem van The Hague Tech"],"Alkemio zit zelf ook in The Hague Tech. We gebruiken het voor interne en externe communicatie."],
+ ["Werkweek","Wat is de vaste kantoordag waarop de meeste collega's er zijn?","Dinsdag",["Maandag","Woensdag","Donderdag"],"Op dinsdag zijn de meeste collega's op kantoor. Dan zijn ook de stand-up, de Show & Tell en de gezamenlijke lunch."],
+ ["Werkweek","Wat deel je tijdens de stand-up op dinsdag?","Waar je trots op bent van de afgelopen week en of je een hulpvraag hebt",["Wat je gisteren deed, wat je vandaag doet en wat je blokkeert","Je uren en voortgang per project","Een korte presentatie over je eigen project"],"De stand-up draait om trots en hulpvragen, niet om een klassieke scrum-update."],
+ ["Werkweek","Wat is de Show & Tell?","Een gastspreker of collega vertelt waar diegene mee bezig is",["Nieuwe collega's stellen zich voor aan het team","Wouter presenteert de weekupdate","Teams laten hun eindproduct zien aan partners"],"Na de stand-up is er een halfuur Show & Tell. Zo leer je wat er speelt in en rond Gov Tech Nederland."],
+ ["Werkweek","Je gaat twee weken op vakantie. Wat doe je?","Verlof aanvragen bij je eigen werkgever én je data invullen in het verlofoverzicht",["Verlof aanvragen bij Wouter en het in Signal melden","Alleen je data invullen in het verlofoverzicht","Verlof aanvragen bij Logius, want daar lopen de contracten"],"Je bent in dienst bij je eigen werkgever, dus daar vraag je verlof aan. Gov Tech Nederland hoort het graag, dus zet je data ook in het overzicht."],
+ ["Werkweek","Hoe zit het met de lunch op kantoordagen?","Samen op de begane grond, met eigen brood of iets uit de kantine op eigen rekening",["Samen op de 4e, betaald door Gov Tech Nederland","Samen op de begane grond, de kantine is gratis voor huurders","Ieder voor zich aan het eigen bureau"],"Op dinsdag luncht het team samen op de begane grond."],
+ ["Werkweek","Je hebt een sessie bij het Ministerie van BZK. Wat is verstandig?","Je kleding aanpassen: daar is het formeler dan bij Gov Tech Nederland",["Hetzelfde aantrekken als op kantoor, iedereen is informeel","Altijd een pak met stropdas","Alleen donkere kleding zonder logo's"],"Gov Tech Nederland is vrij informeel. Bij BZK wordt bijvoorbeeld een broek of rok over de knie en bedekte schouders gewaardeerd."],
+ ["Communicatie","Welke combinatie van kanaal en gebruik klopt?","Signal: ziekmelding · Outlook: langere berichten · Teams: huisstijl",["Signal: langere berichten · Outlook: ziekmelding · Teams: huisstijl","Signal: ziekmelding · Outlook: huisstijl · Teams: weekupdates","Alkemio: ziekmelding · Outlook: langere berichten · Teams: stand-up"],"Signal is voor korte, praktische zaken, Outlook voor langere berichten en Teams voor interne documenten zoals de huisstijl."],
+ ["Communicatie","Waarom kiest Gov Tech Nederland liever voor kanalen als Signal, Proton en Alkemio?","Ze hebben aandacht voor privacy en digitale autonomie",["Ze zijn verplicht voor de hele Rijksoverheid","Ze zijn het goedkoopst","Ze werken het best in The Hague Tech"],"Dat sluit aan bij onze missie: Nederland digitaal autonomer maken."],
+ ["Communicatie","Hoe is Alkemio ingericht?","In spaces met challenges per onderwerp",["In kanalen met threads per team","In boards met tickets per sprint","In mappen met documenten per partner"],"In de spaces staan challenges, verdeeld over de onderwerpen waar we aan werken. Je kunt er documenten delen, reageren en zelf challenges starten."],
+ ["Communicatie","Wat kun je in Alkemio NIET doen?","Je verlof aanvragen",["Polls plaatsen","Schetsen in whiteboards","Wouters weekupdates lezen"],"Met Alkemio kun je documenten delen, whiteboards gebruiken, polls plaatsen en to-do-lijstjes maken. Verlof vraag je aan bij je werkgever."],
+ ["Communicatie","Je krijgt een agenda-uitnodiging van een collega. Wat wordt gewaardeerd?","Dat je hem accepteert of afwijst",["Dat je hem laat staan tot de dag zelf","Dat je via Signal laat weten of je komt","Dat je hem doorstuurt naar de programmasecretaris"],"Bevestig afspraken via de agenda. Dat helpt iedereen met plannen."],
+ ["Organisatie","Waarom is Gov Tech Nederland voor geld, contracten en mensen afhankelijk van andere organisaties?","Het heeft geen eigen rechtsvorm: het is een samenwerkingsorganisatie",["Het is een tijdelijk project van BZK","Het is een afdeling van TU Delft","Het is een stichting zonder eigen budget"],"Op dit moment lopen de meeste zaken via Logius."],
+ ["Organisatie","Je nieuwe collega werkt voor Gov Tech Nederland. Bij wie is diegene waarschijnlijk in dienst?","Bij een partner zoals ICTU, Logius, TU Delft, Capgemini of BZK",["Bij Gov Tech Nederland zelf","Bij The Hague Tech","Bij Alkemio"],"Medewerkers worden gedetacheerd vanuit partnerorganisaties, maar werken voor Gov Tech Nederland."],
+ ["Organisatie","Welke groep hoort NIET bij de quadruple helix?","Media",["Burgergroepen","Kennisinstellingen","Marktpartijen"],"De quadruple helix bestaat uit overheden, kennisinstellingen, marktpartijen en burgergroepen."],
+ ["Organisatie","Wat bedoelt Gov Tech Nederland met collaboratieve innovatie?","Overheid, wetenschap, markt en burgers innoveren samen",["De overheid besteedt innovatie uit aan de markt","Wetenschappers ontwikkelen oplossingen voor de overheid","Elke organisatie innoveert zelf en deelt achteraf de resultaten"],"Zo gebruiken we de innovatiecapaciteit van de hele Nederlandse samenleving."],
+ ["Organisatie","Hoe werkt Gov Tech Nederland aan oplossingen?","Van de tekentafel naar de praktijk en weer terug, tot het mensen echt helpt",["Eerst een volledig ontwerp, daarna één keer invoeren","Alleen onderzoek doen en adviezen schrijven","Bestaande software van de markt inkopen"],"We experimenteren samen in zowel beleidsvorming als het verbeteren van diensten."],
+ ["Organisatie","Je hebt toegang tot Teams nodig. Bij wie ben je aan het juiste adres?","Rhismie, de programmasecretaris",["Wouter, de programmadirecteur","De pandbeheerder van THT","Je eigen werkgever"],"Rhismie helpt met alle administratieve en ondersteunende taken. Wouter is er voor belangrijke zaken."],
+ ["Missies","Een project om overheden minder afhankelijk te maken van buitenlandse techbedrijven. Bij welke missie past dat?","Nederland digitaal autonomer maken",["Veilige datadeling bevorderen","Co-creatie van verantwoorde tijdbesparende technologie","Methodische innovatiebegeleiding voor GovTech-ecosystemen"],"Gov Tech Nederland heeft vier missies. Digitale autonomie is er één van."],
+ ["Missies","Een persoonlijke digitale assistent die ambtenaren tijd bespaart. Bij welke missie past dat het best?","Co-creatie van verantwoorde tijdbesparende technologie",["Veilige datadeling bevorderen","Nederland digitaal autonomer maken","Methodische innovatiebegeleiding voor GovTech-ecosystemen"],"Verantwoorde technologie die tijd bespaart, ontwikkeld samen met de mensen die ermee werken."],
+ ["Missies","Welke van deze is GEEN missie van Gov Tech Nederland?","Open source verplicht stellen voor alle overheden",["Veilige datadeling bevorderen","Nederland digitaal autonomer maken","Methodische innovatiebegeleiding voor GovTech-ecosystemen"],"Er zijn vier missies, en open source verplicht stellen hoort daar niet bij."],
+ ["Trajecten","Wat is het doel van een opschalingsticket?","Projecten waar meerdere organisaties aan werken samen opschalen",["Start-ups financieren die met de overheid willen werken","Nieuwe wetgeving voorbereiden","Een nieuwe overheidsapp lanceren"],"Een ticket richt zich op Nederlandse overheidspartijen, maar ook marktpartijen kunnen meedoen."],
+ ["Trajecten","Wat is de rol van Gov Tech Nederland bij een opschalingsticket?","Het proces begeleiden en stakeholders samenbrengen",["De oplossing zelf bouwen en beheren","Het project financieren","De resultaten achteraf beoordelen"],"Elk ticket krijgt een projectmanager, een innovatiebegeleider en een werkstudent van Gov Tech Nederland."],
+ ["Trajecten","Welke rol levert Gov Tech Nederland NIET aan een opschalingsticket?","Een product owner",["Een projectmanager","Een innovatiebegeleider","Een werkstudent"],"Gov Tech Nederland begeleidt. De deelnemende organisaties zijn eigenaar van de oplossing."],
+ ["Trajecten","Wie zijn de aanspreekpunten voor de opschalingstickets?","Marc, Manon en Monique",["Jet en Gabriel","Robert en Koen","Rhismie en Wouter"],"Jet en Gabriel gaan over GovTech4All, Robert en Koen over State of Science."],
+ ["Trajecten","Wat is GovTech4All?","Een Europese GovTech-incubator waarin landen samen innoveren in digitale burgerdiensten",["Het Nederlandse programma voor opschalingstickets","Een wedstrijd voor GovTech-start-ups","Een opleiding voor ambtenaren"],"In GovTech4All werken 18 Europese landen samen. Vragen? Ga naar Jet of Gabriel."],
+ ["Trajecten","Wat is het doel van State of Science?","De brug slaan tussen ambtelijke en academische wereld",["Wetenschappers aannemen voor de overheid","Een jaarlijkse wetenschapsprijs uitreiken","Overheidsdata openbaar maken voor onderzoek"],"Wetenschappers en overheidsprofessionals werken samen aan vraagstukken rond de digitale overheid. Robert en Koen weten er meer van."],
+ ["Activiteiten","Wie mag meedoen aan een hackathon van Gov Tech Nederland?","Iedereen kan zich opgeven",["Alleen collega's van Gov Tech Nederland","Alleen studenten","Alleen genodigde partners"],"De onderwerpen hangen samen met Gov Tech Nederland en vaak doet er ook een eigen team mee. Meer weten? Vraag het Manon."],
+ ["Activiteiten","Wat is het doel van een heidag?","Afstand nemen van de hectiek en samen reflecteren op koers en samenwerking",["Het jaarplan en de begroting vaststellen","Nieuwe collega's officieel welkom heten","Samen met partners nieuwe tickets kiezen"],"Een heidag vindt een paar keer per jaar plaats op een externe locatie."],
+ ["Cultuur","Er staat iets in de onboarding dat niet meer klopt. Wat is de bedoeling?","Stap op je collega's af en stel je vraag: de organisatie verandert snel",["Aanhouden wat in de onboarding staat, dat is leidend","Wachten op de volgende versie van de onboarding","Het melden bij de pandbeheerder"],"De onboarding is geen allesomvattende bijbel. Vragen stellen en meedenken worden juist aangemoedigd."],
+ ["Cultuur","Welke drie waarden staan centraal bij Gov Tech Nederland?","Samenwerking, openheid en innovatie",["Efficiëntie, controle en kwaliteit","Snelheid, winst en groei","Zekerheid, regels en hiërarchie"],"We moedigen je aan vragen te stellen, ideeën te delen en actief mee te denken."]
+];
+
+const $ = id => document.getElementById(id);
+const N_Q = 10, TIME = 15;
+let qs=[], i=0, score=0, streak=0, best=0, correct=0, wrong=[], t0=0, raf=null, answered=false;
+
+// build tower
+const tower = $("tower");
+FLOORS.forEach((f,k)=>{
+  const d=document.createElement("div");
+  d.className="floor"; d.id="fl"+k; d.style.bottom=(k*20)+"%";
+  d.innerHTML=`<b>${f.name}</b><span>${f.sub}</span>`;
+  tower.appendChild(d);
+});
+function setFloor(){
+  const fl = Math.min(4, Math.floor(correct/2));
+  $("car").style.bottom = `calc(${fl*20}% + 6px)`;
+  FLOORS.forEach((_,k)=>$("fl"+k).classList.toggle("reached", k<=fl));
+  return fl;
+}
+setFloor();
+
+const shuffle = a => { a=a.slice(); for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];} return a; };
+
+function start(){
+  qs = shuffle(POOL).slice(0,N_Q);
+  i=0; score=0; streak=0; best=0; correct=0; wrong=[];
+  updateStats(); setFloor();
+  $("start").classList.add("hidden"); $("end").classList.add("hidden"); $("play").classList.remove("hidden");
+  show();
+}
+function updateStats(){ $("score").textContent=score; $("streak").textContent=streak; }
+
+function show(){
+  answered=false;
+  const [cat,q,ok,bad,why]=qs[i];
+  $("cat").textContent=cat; $("qn").textContent=`Vraag ${i+1} van ${N_Q}`;
+  $("q").textContent=q;
+  $("fb").className="fb"; $("next").classList.add("hidden");
+  const opts=$("opts"); opts.innerHTML="";
+  shuffle([ok,...bad]).forEach((txt,k)=>{
+    const b=document.createElement("button");
+    b.className="opt"; b.dataset.ok = (txt===ok) ? "1":"0";
+    b.innerHTML=`<span class="key">${k+1}</span><span></span>`;
+    b.lastChild.textContent=txt;
+    b.onclick=e=>answer(b,e);
+    opts.appendChild(b);
+  });
+  t0=performance.now(); tick();
+}
+function tick(){
+  const left = Math.max(0, TIME - (performance.now()-t0)/1000);
+  const bar=$("bar"); bar.style.transform=`scaleX(${left/TIME})`;
+  bar.style.background = left<5 ? "var(--bad)" : left<9 ? "var(--gold)" : "var(--teal)";
+  if(left<=0){ answer(null); return; }
+  raf=requestAnimationFrame(tick);
+}
+function answer(btn,ev){
+  if(answered) return; answered=true; cancelAnimationFrame(raf);
+  const left = Math.max(0, TIME - (performance.now()-t0)/1000);
+  const [,q,ok,,why]=qs[i];
+  const buttons=[...$("opts").children];
+  buttons.forEach(b=>{ b.disabled=true; if(b.dataset.ok==="1") b.classList.add("correct"); });
+  const good = btn && btn.dataset.ok==="1";
+  const fb=$("fb");
+  if(good){
+    streak++; best=Math.max(best,streak); correct++;
+    const mult = streak>=3 ? 2 : 1;
+    const pts = (100 + Math.round(left*10)) * mult;
+    score+=pts;
+    fb.className="fb show ok";
+    fb.innerHTML=`<b>Goed! +${pts}${mult>1?" (reeksbonus ×2)":""}</b>`;
+    if(ev){ const p=document.createElement("div"); p.className="pop"; p.textContent="+"+pts; p.style.left=ev.clientX+"px"; p.style.top=(ev.clientY-20)+"px"; document.body.appendChild(p); setTimeout(()=>p.remove(),1000); }
+  } else {
+    streak=0;
+    if(btn) btn.classList.add("wrong");
+    fb.className="fb show no";
+    fb.innerHTML=`<b>${btn?"Helaas.":"Tijd is op!"} Het juiste antwoord: ${ok}</b>`;
+    wrong.push([q,ok]);
+  }
+  const span=document.createElement("span"); span.textContent=why; fb.appendChild(span);
+  updateStats(); setFloor();
+  const nx=$("next"); nx.textContent = i===N_Q-1 ? "Bekijk je resultaat" : "Volgende";
+  nx.classList.remove("hidden"); nx.focus();
+}
+function next(){ i++; if(i<N_Q) show(); else end(); }
+
+function end(){
+  $("play").classList.add("hidden"); $("end").classList.remove("hidden");
+  const fl=setFloor();
+  const ranks=[
+    [0,"Bezoeker in de hal","Je staat nog bij de ingang. Lees de onboarding er nog eens bij en probeer het opnieuw!"],
+    [4,"Nieuwe werkstudent","Een goed begin. Met nog een rondje weet je de weg."],
+    [6,"Ingewerkte collega","Je kent de weg in het pand en in de organisatie. Tot dinsdag bij de stand-up!"],
+    [8,"Innovatiebegeleider","Sterk! Je bent klaar om een opschalingsticket te begeleiden."],
+    [10,"Programmadirecteur","Foutloos. Je kunt de volgende nieuwe collega inwerken."]
+  ];
+  const r = ranks.filter(x=>correct>=x[0]).pop();
+  $("floorMsg").textContent = fl===4 ? "▲ Welkom op de 4e verdieping!" : `De lift stopte op de ${FLOORS[fl].name.toLowerCase()}.`;
+  $("final").textContent = score;
+  $("title").textContent = `${r[1]} · ${correct}/${N_Q} goed`;
+  $("endLead").textContent = r[2] + (best>=3?` Langste reeks: ${best}.`:"");
+  const rv=$("review"); rv.innerHTML="";
+  if(wrong.length){
+    const h=document.createElement("div"); h.className="qn"; h.textContent="Even opfrissen:"; rv.appendChild(h);
+    wrong.forEach(([q,a])=>{ const d=document.createElement("div"); d.className="rv"; d.innerHTML="<span></span><br><b></b>"; d.children[0].textContent=q; d.children[2].textContent="→ "+a; rv.appendChild(d); });
+  }
+  $("again").focus();
+}
+
+$("go").onclick=start; $("again").onclick=start; $("next").onclick=next;
+document.addEventListener("keydown",e=>{
+  if($("play").classList.contains("hidden")) return;
+  if(!answered && /^[1-4]$/.test(e.key)){ const b=$("opts").children[+e.key-1]; if(b){ const r=b.getBoundingClientRect(); answer(b,{clientX:r.left+40,clientY:r.top}); } }
+  else if(answered && e.key==="Enter" && document.activeElement!==$("next")){ next(); }
+});
+</script>
+</body>
+</html>
